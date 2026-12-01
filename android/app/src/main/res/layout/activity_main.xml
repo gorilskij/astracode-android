@@ -77,17 +77,6 @@
             android:textColor="#B3FFFFFF"
             android:textSize="12sp" />
 
-        <!-- A member ID or number: short, large. -->
-        <TextView
-            android:id="@+id/number"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="monospace"
-            android:textColor="@color/astra_yellow"
-            android:textIsSelectable="true"
-            android:textSize="30sp" />
-
         <!-- A message: as long as it needs to be, scrolling past a few lines. -->
         <ScrollView
             android:id="@+id/message_scroll"

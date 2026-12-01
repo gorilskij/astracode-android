@@ -10,14 +10,11 @@
     <string name="scan_again">Scan again</string>
 
     <!-- What kind of code was read. -->
-    <string name="kind_member_id">Member ID</string>
-    <string name="kind_number">Number · type %1$d</string>
     <string name="kind_link">Link</string>
     <string name="kind_text">Text</string>
     <string name="kind_data">Data</string>
 
     <!-- The line under the result. -->
-    <string name="detail_number">metadata %1$d · payload %2$s</string>
     <plurals name="detail_rings">
         <item quantity="one">%d ring</item>
         <item quantity="other">%d rings</item>

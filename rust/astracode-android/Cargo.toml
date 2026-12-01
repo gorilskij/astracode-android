@@ -1,6 +1,6 @@
 [package]
 name = "astracode-android"
-description = "The Astracode scanner as a native library for the Android app."
+description = "The native library of the Astracode Android app: the scanner, and the text a code holds."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,6 +9,7 @@ license.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-# The scanner, from its own repository; a released tag.
-astracode = { git = "https://github.com/gorilskij/astracode", tag = "v0.4.3" }
+# The scanner and the text reader, from their own repositories, at released tags.
+astracode = { git = "https://github.com/gorilskij/astracode", tag = "v0.5.0" }
+astracode-text = { git = "https://github.com/gorilskij/astracode-text", tag = "v0.1.0" }
 jni = "0.21"

@@ -2,45 +2,21 @@ package app.astracode.scanner
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.nio.charset.CharacterCodingException
-import java.nio.charset.CodingErrorAction
 
 /**
- * An Astra number: a ten-digit [payload] and a [metadata] value, 0 to 26, saying what it is.
- * [memberId] is the payload followed by its two check digits (payload modulo 97).
- *
- * This is Astra's own use of the code, not part of the format: a payload of exactly 38 bits,
- * which always fills one ring. The native library decides whether a payload is one.
- */
-data class AstraNumber(val metadata: Int, val payload: Long, val memberId: String)
-
-/**
- * What a code carries: a string of [bitLength] bits, usually whole bytes. The format gives
- * them no meaning; [text], [bytes] and [astra] are the readings this app knows.
+ * What a code carries: a string of [bitLength] bits. The code gives them no meaning; this app
+ * reads them as text the way astracode-text writes it, or else shows them as bytes or bits.
  */
 class Payload(
     val bitLength: Int,
     /** The bits packed into bytes, first bit highest, the last byte padded with zero bits. */
     private val packed: ByteArray,
-    /** The payload read as an Astra number, if it is one. */
-    val astra: AstraNumber?,
 ) {
     /** The payload as bytes, or null if it is not a whole number of them. */
     val bytes: ByteArray? get() = if (bitLength % 8 == 0) packed else null
 
-    /** The payload as text, or null if it is not whole bytes of valid UTF-8. */
-    val text: String? by lazy {
-        val bytes = bytes ?: return@lazy null
-        try {
-            Charsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes))
-                .toString()
-        } catch (_: CharacterCodingException) {
-            null
-        }
-    }
+    /** The text of the payload, as astracode-text reads it, or null if it is not text. */
+    val text: String? by lazy { NativeScanner.text(packed, bitLength) }
 
     /** The bits written out as 0s and 1s. */
     val bits: String
@@ -71,8 +47,8 @@ class ScannedCode(
 
 /**
  * Unpack what [NativeScanner.scan] returns. The layout is documented with the function that
- * writes it, `pack` in `rust/astracode/src/packed.rs`: little-endian, a count, then per
- * code a fixed header, the corners, the payload, and the Astra number if the payload is one.
+ * writes it, `pack` in the astracode crate (`src/packed.rs`): little-endian, a count, then per
+ * code a fixed header, the corners and the payload.
  */
 fun parseCodes(packed: ByteArray?): List<ScannedCode> {
     if (packed == null || packed.isEmpty()) return emptyList()
@@ -86,14 +62,7 @@ fun parseCodes(packed: ByteArray?): List<ScannedCode> {
         val corners = FloatArray(8) { buffer.float }
         val bitLength = buffer.int
         val bits = ByteArray((bitLength + 7) / 8).also(buffer::get)
-        val astra = if (buffer.get().toInt() == 1) {
-            val metadata = buffer.get().toInt() and 0xFF
-            val payload = buffer.long
-            AstraNumber(metadata, payload, ByteArray(12).also(buffer::get).toString(Charsets.US_ASCII))
-        } else {
-            null
-        }
-        ScannedCode(Payload(bitLength, bits, astra), rings, level, flags and 1 != 0, flags and 2 != 0, repaired, lightLevel, corners)
+        ScannedCode(Payload(bitLength, bits), rings, level, flags and 1 != 0, flags and 2 != 0, repaired, lightLevel, corners)
     }
 }
 

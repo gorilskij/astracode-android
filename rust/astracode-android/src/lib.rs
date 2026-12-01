@@ -1,5 +1,6 @@
-//! The Astracode scanner for the Android app: one native function, called
-//! through JNI from `app.astracode.scanner.NativeScanner`.
+//! The native library of the Android app: two functions, called through JNI from
+//! `app.astracode.scanner.NativeScanner`. `scan` finds and reads codes; `text` reads a
+//! code's payload as text, with astracode-text.
 //!
 //! The app hands over the camera frame's brightness plane and gets back a
 //! byte array describing the codes found, laid out as [`pack`] documents.
@@ -10,9 +11,10 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use astracode::image::Gray;
 use astracode::packed::pack;
+use astracode::format::Payload;
 use astracode::scan::{scan_gray, Code, Options};
-use jni::objects::{JByteBuffer, JClass};
-use jni::sys::{jbyteArray, jint};
+use jni::objects::{JByteArray, JByteBuffer, JClass};
+use jni::sys::{jbyteArray, jint, jstring};
 use jni::JNIEnv;
 
 /// Scan a brightness plane given as `height` rows of `row_stride` bytes, of
@@ -59,4 +61,25 @@ pub extern "system" fn Java_app_astracode_scanner_NativeScanner_scan<'local>(
         return null;
     };
     env.byte_array_from_slice(&pack(&codes)).map(|array| array.into_raw()).unwrap_or(null)
+}
+
+/// `NativeScanner.text(byte[] bits, int bitLength)`: the text of a payload of `bitLength`
+/// bits, packed into `bits` first bit highest, as astracode-text reads it; `null` if it is
+/// not text of a version this library knows.
+#[no_mangle]
+pub extern "system" fn Java_app_astracode_scanner_NativeScanner_text<'local>(
+    env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    bits: JByteArray<'local>,
+    bit_length: jint,
+) -> jstring {
+    let null = std::ptr::null_mut();
+    let Ok(bytes) = env.convert_byte_array(&bits) else { return null };
+    if bit_length < 0 || bit_length as usize > 8 * bytes.len() {
+        return null;
+    }
+    let all = Payload::from_bytes(bytes);
+    let payload = Payload::from_bits(all.bits().take(bit_length as usize));
+    let Ok(Ok(text)) = catch_unwind(|| astracode_text::text(&payload)) else { return null };
+    env.new_string(text).map(|s| s.into_raw()).unwrap_or(null)
 }
