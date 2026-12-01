@@ -41,13 +41,14 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
-// The scanner is the Rust library in ../rust. build-rust.sh compiles it with the NDK and
+// The scanner is the Rust library in ../rust (astracode, pinned in Cargo.lock), wrapped for
+// Android in ../rust/astracode-android. build-rust.sh compiles it with the NDK and
 // puts the result in src/main/jniLibs, where the Android build picks it up.
 val buildRust by tasks.registering(Exec::class) {
     description = "Builds the Rust scanner for Android."
     val rust = rootDir.resolve("../rust")
     inputs.files(fileTree(rust) {
-        include("Cargo.toml", "Cargo.lock", "astracode/**", "astracode-android/**")
+        include("Cargo.toml", "Cargo.lock", "astracode-android/**")
         exclude("**/target/**")
     })
     inputs.file(rootDir.resolve("build-rust.sh"))

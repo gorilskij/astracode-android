@@ -9,5 +9,6 @@ license.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-astracode = { path = "../astracode" }
+# The scanner, from its own repository; a released tag.
+astracode = { git = "https://github.com/gorilskij/astracode", tag = "v0.4.3" }
 jni = "0.21"
