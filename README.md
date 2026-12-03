@@ -1,12 +1,15 @@
 # Astracode for Android
 
-An Android app that scans [Astracode](https://github.com/gorilskij/astracode) codes with the
-camera and shows what they hold: text, read with
-[astracode-text](https://github.com/gorilskij/astracode-text), or else the bytes or bits.
+Point your phone at an [Astracode](https://github.com/gorilskij/astracode) and read it.
 
-- `android/`: the app
-- `rust/astracode-android/`: its native library, on the `astracode` and `astracode-text`
-  crates at released tags
+## The app
+
+- Scans live from the camera, with the Rust scanner running on the phone.
+- Reads text made with [astracode-text](https://github.com/gorilskij/astracode-text), and
+  opens links.
+- Anything else shows as bytes or bits.
+- Any orientation, mirror images, light on dark, bent surfaces.
+- Copy what it read with one tap.
 
 ## Build and install
 
@@ -22,4 +25,8 @@ That builds the native library for the phone (`android/build-rust.sh`), builds t
 around it and installs it. For the APK alone, run `./gradlew assembleDebug` and look in
 `app/build/outputs/apk/debug/`.
 
-The app came from the astracode repository, with its history.
+## Layout
+
+- `android/`: the app
+- `rust/astracode-android/`: its native library, on the `astracode` and `astracode-text`
+  crates at released tags
