@@ -10,8 +10,10 @@ android {
         applicationId = "app.astracode.scanner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2"
+        // The app's own version, tagged vX.Y.Z in git. versionCode only ever goes up
+        // (Android installs over an older one only), so it is not reset with versionName.
+        versionCode = 3
+        versionName = "0.1.0"
         // The native scanner is built for 64-bit ARM, which is every current phone.
         // To run on an emulator, build it for x86_64 as well: ABIS="arm64-v8a x86_64" ./build-rust.sh
         ndk { abiFilters += "arm64-v8a" }
